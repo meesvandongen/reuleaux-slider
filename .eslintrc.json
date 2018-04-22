@@ -1,3 +1,14 @@
 {
-    "extends": "airbnb"
+    "extends": "airbnb",
+    "parserOptions": {
+      "ecmaVersion": 2018
+    },
+    "env": {
+      "browser": true
+    },
+    "parser": "babel-eslint",
+    "rules": {
+      "react/jsx-filename-extension": [1, { "extensions": [".js", ".jsx"] }],
+      "react/forbid-prop-types": 0
+    }
 }

@@ -1,76 +1,65 @@
-import React, { Component } from 'react'
-import t from 'prop-types'
+import React, { Component } from 'react';
+import t from 'prop-types';
 
-function round(number, precision) {
-  var shift = function (number, precision, reverseShift) {
-    if (reverseShift) {
-      precision = -precision;
-    }
-    var numArray = ("" + number).split("e");
-    return +(numArray[0] + "e" + (numArray[1] ? (+numArray[1] + precision) : precision));
-  };
-  return shift(Math.round(shift(number, precision, false)), precision, true);
-}
+const cos30 = 0.86602540378;
+const heightFromTriangleWidth = size => size * cos30;
+const lengthFromTrianglePoint = ({ x, y }) => (x * cos30) + (y * 0.5);
+
 const clamp = (val, min, max) => {
-  return val < min ? min : val > max ? max : val;
-}
-const clampTriangle = ({ x, y }, width, height) => {
-  const horizontalSlice = getWidthForHeight(width, y, height)
+  if (val < min) return min;
+  else if (val > max) return max;
+  return val;
+};
+
+const widthForCurrentHeight = (maxWidth, currentHeight) =>
+  clamp(maxWidth * (currentHeight / heightFromTriangleWidth(maxWidth)), 0, maxWidth);
+
+
+const clampTriangle = ({ x, y }, width) => {
+  const horizontalSlice = widthForCurrentHeight(width, y);
+  const height = heightFromTriangleWidth(width);
   return {
-    x: clamp(x, (width - horizontalSlice) / 2, (width - horizontalSlice) / 2 + horizontalSlice),
-    y: clamp(y, 0, height)
-  }
-}
-const getWidthForHeight = (maxWidth, currentHeight, maxHeight) => {
-  return clamp(maxWidth * (currentHeight / maxHeight), 0, maxWidth);
-}
-
-const getLengthFromTrianglePoint = ({ x, y }) => x * 0.86602540378 + y * 0.5
-
-const getTrianglePointFromLengths = (Lengths, maxLength) => {
-  const y = maxLength - Lengths[2];
-  const x = (Lengths[0] - y * 0.5) / 0.86602540378;
-  return { x, y }
-}
+    x: clamp(x, (width - horizontalSlice) / 2, ((width - horizontalSlice) / 2) + horizontalSlice),
+    y: clamp(y, 0, height),
+  };
+};
 
 export default class TriSlider extends Component {
-  constructor() {
-    super();
-    this.slider = React.createRef();
-  }
   static propTypes = {
     knob: t.node,
     size: t.number,
     backgroundColor: t.string,
+    style: t.object,
+    isThreeWay: t.bool,
+    onChange: t.func.isRequired,
+    value: t.array,
   }
   static defaultProps = {
-    knob: <div style={{
-      width: 20,
-      height: 20,
-      background: '#ccc',
-      borderRadius: '50%',
-    }}></div>,
+    knob: (
+      <div style={{
+        width: 20,
+        height: 20,
+        background: '#ccc',
+        borderRadius: '50%',
+      }}
+      />),
     size: 400,
-    backgroundColor: '#666'
+    backgroundColor: '#666',
+    style: {},
+    isThreeWay: true,
+    value: undefined,
+  }
+  constructor() {
+    super();
+    this.slider = React.createRef();
   }
   state = {
-    position: {
-      x: 0,
-      y: 0
-    },
-    calculatedPoints: {
-      x: 0,
-      y: 0,
-    }
-  }
-  getHeight = () => {
-    return this.props.size * 0.86602540378
-  }
-  componentDidMount() {
-    this.setState({ bounds: this.slider.current.getBoundingClientRect() })
+    ratios: [
+      1, 0, 0,
+    ],
   }
   onMouseDown = (e) => {
-    this.onMouseMove(e)
+    this.onMouseMove(e);
     document.addEventListener('mouseup', this.onMouseUp);
     document.addEventListener('mousemove', this.onMouseMove);
     e.preventDefault();
@@ -81,85 +70,111 @@ export default class TriSlider extends Component {
     e.preventDefault();
   }
   onMouseMove = (e) => {
-    let clampedRelativeCoords = clampTriangle(
-      this.relativeCoords(e),
-      this.props.size,
-      this.getHeight()
-    )
-    this.setState({
-      position: this.props.isThreeWay ? clampTriangle(this.relativeCoords(e), this.props.size, this.getHeight()) : {}
-    });
-    this.setState({
-      widthA: getLengthFromTrianglePoint({ x: clampedRelativeCoords.x, y: clampedRelativeCoords.y * -1 + this.getHeight() }),
-      widthB: getLengthFromTrianglePoint({ x: this.props.size - clampedRelativeCoords.x, y: clampedRelativeCoords.y * -1 + this.getHeight() }),
-      widthC: clampedRelativeCoords.y,
-      calculatedPoints: getTrianglePointFromLengths([
-        getLengthFromTrianglePoint({ x: clampedRelativeCoords.x, y: clampedRelativeCoords.y * -1 + this.getHeight() }),
-        getLengthFromTrianglePoint({ x: this.props.size - clampedRelativeCoords.x, y: clampedRelativeCoords.y * -1 + this.getHeight() }),
-        clampedRelativeCoords.y,
-      ],
-        this.getHeight()
-      )
-    })
+    let ratios;
+    if (this.props.isThreeWay) {
+      const clampedRelativeCoords = clampTriangle(
+        this.relativeCoords(e),
+        this.props.size,
+      );
+      ratios = this.ratiosFromCoords(clampedRelativeCoords);
+    } else {
+      const relativeCoords = this.relativeCoords(e);
+      const horizontalSlice = widthForCurrentHeight(this.props.size, this.coordsFromRatios(this.getCurrentRatios()).y);
+      console.log(this.coordsFromRatios(this.getCurrentRatios()).y);
+      const clampedRelativeCoordX = clamp(relativeCoords.x, (this.props.size - horizontalSlice) / 2, ((this.props.size - horizontalSlice) / 2) + horizontalSlice);
+      console.log(clampedRelativeCoordX);
+
+      ratios = this.ratiosFromCoords({
+        x: clampedRelativeCoordX,
+        y: this.coordsFromRatios(this.getCurrentRatios()).y,
+      });
+      console.log(ratios);
+      // ratios = [1 - a / this.props.size, a / this.props.size, this.getCurrentRatios()[2]];
+    }
+    this.props.onChange(ratios);
+    if (!this.isControlled()) {
+      this.setState({
+        ratios,
+      });
+    }
+
     e.preventDefault();
   }
 
+  getCurrentRatios = () => {
+    if (this.isControlled()) {
+      return this.props.value;
+    }
+    return this.state.ratios;
+  }
+
+  ratiosFromCoords = ({ x, y }) => {
+    const height = heightFromTriangleWidth(this.props.size);
+    return [
+      1 - (lengthFromTrianglePoint({
+        x,
+        y: -y + height,
+      }) / height),
+      1 - (lengthFromTrianglePoint({
+        x: this.props.size - x,
+        y: (y * -1) + height,
+      }) / height),
+      1 - (y / height),
+    ];
+  }
+
+  coordsFromRatios = (ratios) => {
+    const height = heightFromTriangleWidth(this.props.size);
+    if (this.props.isThreeWay) {
+      const y = height - ((1 - ratios[2]) * height);
+      const x = (((1 - ratios[0]) * height) - (y * 0.5)) / cos30;
+      return { x, y };
+    }
+    const x = (1 - ratios[0]) * this.props.size;
+    const y = ratios[2] * height;
+    return { x, y };
+  }
+
+  isControlled = () => this.props.value !== undefined
+
+
   relativeCoords(event) {
-    var bounds = event.target.getBoundingClientRect();
-    var x = event.clientX - this.state.bounds.left;
-    var y = event.clientY - this.state.bounds.top;
+    const bounds = this.slider.current.getBoundingClientRect();
+    const x = event.clientX - bounds.left;
+    const y = event.clientY - bounds.top;
     return { x, y };
   }
   render() {
-    let { size, style, knob, isThreeWay, backgroundColor } = this.props;
+    const {
+      size, style, knob, isThreeWay, backgroundColor, value,
+    } = this.props;
+    const calculatedPoints =
+      this.isControlled()
+        ? this.coordsFromRatios(value)
+        : this.coordsFromRatios(this.state.ratios);
+
     return (
-      <div style={{
-        display: 'inline-block',
-        position: 'relative',
-        margin: 10,
-        background: '#ddd',
-        ...style
-      }}
+      <div
+        style={{
+          display: 'inline-block',
+          position: 'relative',
+          margin: 10,
+          background: '#ddd',
+          ...style,
+        }}
+        role="grid"
+        tabIndex={0}
         ref={this.slider}
 
         onMouseDown={this.onMouseDown}
       >
-        <div style={{
-          position: 'absolute',
-          backgroundColor: 'black',
-          height: 1,
-          width: this.state.widthA,
-          top: this.getHeight(),
-          transform: 'rotate(-30deg)',
-          transformOrigin: 'top left'
-        }} />
-        <div style={{
-          position: 'absolute',
-          backgroundColor: 'black',
-          height: 1,
-          width: this.state.widthB,
-          top: this.getHeight(),
-          right: 0,
-          transform: 'rotate(30deg)',
-          transformOrigin: 'top right'
-        }} />
-        <div style={{
-          position: 'absolute',
-          backgroundColor: 'black',
-          height: this.state.widthC,
-          width: 1,
-          top: 0,
-          right: size / 2,
-          transformOrigin: 'top center',
-        }} />
         <div
-
           style={{
             borderStyle: 'solid',
             borderTopWidth: 0,
             borderLeftWidth: size / 2,
             borderRightWidth: size / 2,
-            borderBottomWidth: isThreeWay ? (this.getHeight()) : 0,
+            borderBottomWidth: isThreeWay ? (heightFromTriangleWidth(this.props.size)) : 0,
             borderLeftColor: 'rgba(255,255,255,0)',
             borderRightColor: 'rgba(0,0,0,0)',
             borderBottomColor: backgroundColor,
@@ -168,25 +183,25 @@ export default class TriSlider extends Component {
             transition: 'border-bottom-width 0.4s ease',
           }}
         />
-        <div
-          style={{
+          <div
+            style={{
             width: size,
             height: isThreeWay ? 0 : 10,
             transition: 'height 0.4s ease',
-            background: backgroundColor
+            background: backgroundColor,
           }}
-        />
+          />
 
-        <div
-          style={{
+            <div
+              style={{
             position: 'absolute',
-            left: this.state.calculatedPoints.x,
-            bottom: isThreeWay ? this.state.calculatedPoints.y : 5,
+            left: calculatedPoints.x,
+            bottom: calculatedPoints.y,
             transform: 'translate(-50%, 50%)',
           }}
-        >
-          {knob}
-        </div>
+            >
+              {knob}
+            </div>
       </div>);
   }
 }
