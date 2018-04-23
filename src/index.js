@@ -33,6 +33,9 @@ export default class TriSlider extends Component {
     isThreeWay: t.bool,
     onChange: t.func.isRequired,
     value: t.array,
+    labelA: t.func,
+    labelB: t.func,
+    labelC: t.func,
   }
   static defaultProps = {
     knob: (
@@ -48,6 +51,9 @@ export default class TriSlider extends Component {
     style: {},
     isThreeWay: true,
     value: undefined,
+    labelA: val => val,
+    labelB: val => val,
+    labelC: val => val,
   }
   constructor() {
     super();
@@ -90,7 +96,8 @@ export default class TriSlider extends Component {
         this.props.size,
       );
       ratios = this.ratiosFromCoords({
-        x: (clampedRelativeCoordX * (horizontalSlice / this.props.size)) + ((this.props.size - horizontalSlice) / 2),
+        x: (clampedRelativeCoordX * (horizontalSlice / this.props.size))
+          + ((this.props.size - horizontalSlice) / 2),
         y: currentCoords.y,
       });
     }
@@ -156,14 +163,11 @@ export default class TriSlider extends Component {
       this.props.size,
       currentCoords.y,
     );
-    let minCoordX = (this.props.size - horizontalSlice);
-    console.log(currentCoords.x)
-    console.log(currentCoords.x - minCoordX);
-    console.log((this.props.size / horizontalSlice) * (currentCoords.x - minCoordX));
+    const minCoordX = (this.props.size - horizontalSlice);
     return {
       // x: (1 - this.getCurrentRatios()[0]) * this.props.size,
       x: (this.props.size / horizontalSlice) * (currentCoords.x - minCoordX),
-      y: 5,
+      y: 3,
     };
   }
 
@@ -177,52 +181,77 @@ export default class TriSlider extends Component {
     return (
       <div
         style={{
-          display: 'inline-block',
-          position: 'relative',
+          width: size,
           margin: 10,
-          background: '#ddd',
-          ...style,
         }}
-        role="grid"
-        tabIndex={0}
-        ref={this.slider}
-
-        onMouseDown={this.onMouseDown}
       >
         <div
           style={{
+            textAlign: 'center',
+            marginBottom: 10,
+            display: isThreeWay ? 'block' : 'none',
+          }}
+        >
+          {
+            this.props.labelA((0.000001 + this.getCurrentRatios()[2]).toFixed(2))
+            // 0.000001 prevents displaying negative number in some cases
+          }
+        </div>
+        <div
+          style={{
+            position: 'relative',
+            ...style,
+          }}
+          role="grid"
+          tabIndex={0}
+          ref={this.slider}
+
+          onMouseDown={this.onMouseDown}
+        >
+          <div style={{
             borderStyle: 'solid',
             borderTopWidth: 0,
-            borderLeftWidth: size / 2,
-            borderRightWidth: size / 2,
-            borderBottomWidth: isThreeWay ? (heightFromTriangleWidth(this.props.size)) : 0,
-            borderLeftColor: 'rgba(255,255,255,0)',
-            borderRightColor: 'rgba(0,0,0,0)',
+            width: isThreeWay ? 0 : size,
+            borderLeftWidth: isThreeWay ? size / 2 : 0,
+            borderRightWidth: isThreeWay ? size / 2 : 0,
+            borderBottomWidth: isThreeWay ? (heightFromTriangleWidth(this.props.size)) : 6,
+            borderLeftColor: '#00000000',
+            borderRightColor: '#00000000',
             borderBottomColor: backgroundColor,
             fontSize: 0,
             alignContent: 'bottom',
-            transition: 'border-bottom-width 0.4s ease',
+            transition: 'border 0.2s ease, width 0.2s ease',
           }}
-        />
+          />
+          <div
+            style={{
+              position: 'absolute',
+              left: calculatedCoords.x,
+              bottom: calculatedCoords.y,
+              transform: 'translate(-50%, 50%)',
+            }}
+          >
+            {knob}
+          </div>
+        </div>
         <div
           style={{
-            width: size,
-            height: isThreeWay ? 0 : 10,
-            transition: 'height 0.4s ease',
-            background: backgroundColor,
-          }}
-        />
-
-        <div
-          style={{
-            position: 'absolute',
-            left: calculatedCoords.x,
-            bottom: calculatedCoords.y,
-            transform: 'translate(-50%, 50%)',
+            textAlign: 'center',
+            marginTop: 10,
           }}
         >
-          {knob}
+          <span
+            style={{ float: 'left' }}
+          >
+            {this.props.labelB((0.000001 + this.getCurrentRatios()[0]).toFixed(2))}
+          </span>
+          <span
+            style={{ float: 'right' }}
+          >
+            {this.props.labelC((0.000001 + this.getCurrentRatios()[1]).toFixed(2))}
+          </span>
         </div>
-      </div>);
+      </div>
+    );
   }
 }
