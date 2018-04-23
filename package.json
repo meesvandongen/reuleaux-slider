@@ -1,6 +1,6 @@
 {
   "name": "tri-slider",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "tri-slider React component",
   "main": "lib/index.js",
   "module": "es/index.js",
