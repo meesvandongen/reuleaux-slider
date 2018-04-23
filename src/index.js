@@ -58,6 +58,7 @@ export default class TriSlider extends Component {
   constructor() {
     super();
     this.slider = React.createRef();
+    this.slider = this.slider.bind(this);
   }
   state = {
     ratios: [
