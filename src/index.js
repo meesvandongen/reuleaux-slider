@@ -236,13 +236,10 @@ export default class TriSlider extends Component {
         </div>
         <div
           style={{
-            textAlign: 'center',
             marginTop: 10,
           }}
         >
-          <span
-            style={{ float: 'left' }}
-          >
+          <span>
             {this.props.labelB((0.000001 + this.getCurrentRatios()[0]).toFixed(2))}
           </span>
           <span
