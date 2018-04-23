@@ -78,18 +78,21 @@ export default class TriSlider extends Component {
       );
       ratios = this.ratiosFromCoords(clampedRelativeCoords);
     } else {
-      const relativeCoords = this.relativeCoords(e);
-      const horizontalSlice = widthForCurrentHeight(this.props.size, this.coordsFromRatios(this.getCurrentRatios()).y);
-      console.log(this.coordsFromRatios(this.getCurrentRatios()).y);
-      const clampedRelativeCoordX = clamp(relativeCoords.x, (this.props.size - horizontalSlice) / 2, ((this.props.size - horizontalSlice) / 2) + horizontalSlice);
-      console.log(clampedRelativeCoordX);
-
+      const currentCoords = this.coordsFromRatios(this.getCurrentRatios());
+      const relativeCoords = this.relativeCoords(e); // 0-400
+      const horizontalSlice = widthForCurrentHeight(
+        this.props.size,
+        currentCoords.y,
+      ); // 0 - X (<400)
+      const clampedRelativeCoordX = clamp(
+        relativeCoords.x,
+        0,
+        this.props.size,
+      );
       ratios = this.ratiosFromCoords({
-        x: clampedRelativeCoordX,
-        y: this.coordsFromRatios(this.getCurrentRatios()).y,
+        x: (clampedRelativeCoordX * (horizontalSlice / this.props.size)) + ((this.props.size - horizontalSlice) / 2),
+        y: currentCoords.y,
       });
-      console.log(ratios);
-      // ratios = [1 - a / this.props.size, a / this.props.size, this.getCurrentRatios()[2]];
     }
     this.props.onChange(ratios);
     if (!this.isControlled()) {
@@ -131,12 +134,11 @@ export default class TriSlider extends Component {
       return { x, y };
     }
     const x = (1 - ratios[0]) * this.props.size;
-    const y = ratios[2] * height;
+    const y = (1 - ratios[2]) * height;
     return { x, y };
   }
 
   isControlled = () => this.props.value !== undefined
-
 
   relativeCoords(event) {
     const bounds = this.slider.current.getBoundingClientRect();
@@ -144,14 +146,33 @@ export default class TriSlider extends Component {
     const y = event.clientY - bounds.top;
     return { x, y };
   }
+
+  renderableCoords = () => {
+    const currentCoords = this.coordsFromRatios(this.getCurrentRatios());
+    if (this.props.isThreeWay) {
+      return currentCoords;
+    }
+    const horizontalSlice = widthForCurrentHeight(
+      this.props.size,
+      currentCoords.y,
+    );
+    let minCoordX = (this.props.size - horizontalSlice);
+    console.log(currentCoords.x)
+    console.log(currentCoords.x - minCoordX);
+    console.log((this.props.size / horizontalSlice) * (currentCoords.x - minCoordX));
+    return {
+      // x: (1 - this.getCurrentRatios()[0]) * this.props.size,
+      x: (this.props.size / horizontalSlice) * (currentCoords.x - minCoordX),
+      y: 5,
+    };
+  }
+
   render() {
     const {
-      size, style, knob, isThreeWay, backgroundColor, value,
+      size, style, knob, isThreeWay, backgroundColor,
     } = this.props;
-    const calculatedPoints =
-      this.isControlled()
-        ? this.coordsFromRatios(value)
-        : this.coordsFromRatios(this.state.ratios);
+    const calculatedCoords = this.renderableCoords();
+
 
     return (
       <div
@@ -183,25 +204,25 @@ export default class TriSlider extends Component {
             transition: 'border-bottom-width 0.4s ease',
           }}
         />
-          <div
-            style={{
+        <div
+          style={{
             width: size,
             height: isThreeWay ? 0 : 10,
             transition: 'height 0.4s ease',
             background: backgroundColor,
           }}
-          />
+        />
 
-            <div
-              style={{
+        <div
+          style={{
             position: 'absolute',
-            left: calculatedPoints.x,
-            bottom: calculatedPoints.y,
+            left: calculatedCoords.x,
+            bottom: calculatedCoords.y,
             transform: 'translate(-50%, 50%)',
           }}
-            >
-              {knob}
-            </div>
+        >
+          {knob}
+        </div>
       </div>);
   }
 }
