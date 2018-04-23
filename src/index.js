@@ -61,7 +61,7 @@ export default class TriSlider extends Component {
   }
   state = {
     ratios: [
-      1, 0, 0,
+      0.33, 0.33, 0.33,
     ],
   }
   onMouseDown = (e) => {

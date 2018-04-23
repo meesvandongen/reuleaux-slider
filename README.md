@@ -1,16 +1,25 @@
 # tri-slider
 
-[![Travis][build-badge]][build]
 [![npm package][npm-badge]][npm]
-[![Coveralls][coveralls-badge]][coveralls]
 
-Describe tri-slider here.
+A React component of a three-way slider. 
 
-[build-badge]: https://img.shields.io/travis/user/repo/master.png?style=flat-square
-[build]: https://travis-ci.org/user/repo
+## When to use  
+If three parts need to be balanced, it can be convenient to use this slider.
 
-[npm-badge]: https://img.shields.io/npm/v/npm-package.png?style=flat-square
-[npm]: https://www.npmjs.org/package/npm-package
+## Example
+```jsx
+import Slider from 'tri-slider';
 
-[coveralls-badge]: https://img.shields.io/coveralls/user/repo/master.png?style=flat-square
-[coveralls]: https://coveralls.io/github/user/repo
+render(
+  <Slider
+    isThreeWay
+    onChange={e => console.log(e)}
+  />, 
+  document.querySelector('#root')
+);
+```
+
+[npm-badge]: https://img.shields.io/npm/v/tri-slider.png?style=flat-square
+[npm]: https://www.npmjs.org/package/tri-slider
+
