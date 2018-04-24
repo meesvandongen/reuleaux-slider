@@ -13,12 +13,12 @@ class Demo extends Component {
       <div>
         <h1>tri-slider Demo</h1>
         <button
-          onClick={() => { this.setState({ threeWay: !this.state.threeWay }); }}
+          onClick={() => this.setState({ threeWay: !this.state.threeWay })}
         >fds
-          </button>
+        </button>
         <Slider
           isThreeWay={this.state.threeWay}
-          onChange={(e) => { this.setState({ value: e }) }}
+          onChange={e => this.setState({ value: e })}
           value={this.state.value}
         />
       </div>);

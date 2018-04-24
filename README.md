@@ -12,6 +12,7 @@ If three parts need to be balanced, it can be convenient to use this slider.
 
 Prop | Type | args | Description
 -- | -- | -- | --
+knob           | node     |         |Component or element to use for the knob.
 size           | number   |         |The width of the element. Excluding 10px margin.
 backgroundColor| string   |         |The color of the triangle.
 style          | object   |         |The style of the parent of the triangle.

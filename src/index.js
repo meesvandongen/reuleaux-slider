@@ -165,7 +165,6 @@ export default class TriSlider extends Component {
     );
     const minCoordX = (this.props.size - horizontalSlice);
     return {
-      // x: (1 - this.getCurrentRatios()[0]) * this.props.size,
       x: (this.props.size / horizontalSlice) * (currentCoords.x - minCoordX),
       y: 3,
     };
