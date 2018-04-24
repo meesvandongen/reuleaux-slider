@@ -64,6 +64,14 @@ export default class TriSlider extends Component {
       0.33, 0.33, 0.33,
     ],
   }
+
+  componentDidMount = () => {
+    this.bounds = this.slider.current.getBoundingClientRect();
+  }
+  componentDidUpdate = () => {
+    this.bounds = this.slider.current.getBoundingClientRect();
+  }
+
   onMouseDown = (e) => {
     this.onMouseMove(e);
     document.addEventListener('mouseup', this.onMouseUp);
@@ -148,8 +156,7 @@ export default class TriSlider extends Component {
   isControlled = () => this.props.value !== undefined
 
   relativeCoords = (event) => {
-    // const bounds = this.slider.current.getBoundingClientRect();
-    const bounds = this.bounds;
+    const { bounds } = this;
     const x = event.clientX - bounds.left;
     const y = event.clientY - bounds.top;
     return { x, y };
@@ -158,7 +165,10 @@ export default class TriSlider extends Component {
   renderableCoords = () => {
     const currentCoords = this.coordsFromRatios(this.getCurrentRatios());
     if (this.props.isThreeWay) {
-      return currentCoords;
+      return {
+        x: currentCoords.x,
+        y: `${(currentCoords.y / heightFromTriangleWidth(this.props.size))*100  }%`,
+      };
     }
     const horizontalSlice = widthForCurrentHeight(
       this.props.size,
@@ -167,22 +177,16 @@ export default class TriSlider extends Component {
     const minCoordX = (this.props.size - horizontalSlice);
     return {
       x: (this.props.size / horizontalSlice) * (currentCoords.x - minCoordX),
-      y: 3,
+      y: '50%',
     };
   }
 
-  componentDidMount = () => {
-    this.bounds = this.slider.current.getBoundingClientRect();
-  }
-  componentDidUpdate = () => {
-    this.bounds = this.slider.current.getBoundingClientRect();
-  }
 
   render = () => {
     const {
       size, style, knob, isThreeWay, backgroundColor,
     } = this.props;
-    const calculatedCoords = this.renderableCoords();
+    const renderableCoords = this.renderableCoords();
     return (
       <div
         style={{
@@ -231,8 +235,8 @@ export default class TriSlider extends Component {
           <div
             style={{
               position: 'absolute',
-              left: calculatedCoords.x,
-              bottom: calculatedCoords.y,
+              left: renderableCoords.x,
+              bottom: renderableCoords.y,
               transform: 'translate(-50%, 50%)',
             }}
           >
