@@ -147,8 +147,9 @@ export default class TriSlider extends Component {
 
   isControlled = () => this.props.value !== undefined
 
-  relativeCoords(event) {
-    const bounds = this.slider.current.getBoundingClientRect();
+  relativeCoords = (event) => {
+    // const bounds = this.slider.current.getBoundingClientRect();
+    const bounds = this.bounds;
     const x = event.clientX - bounds.left;
     const y = event.clientY - bounds.top;
     return { x, y };
@@ -165,19 +166,23 @@ export default class TriSlider extends Component {
     );
     const minCoordX = (this.props.size - horizontalSlice);
     return {
-      // x: (1 - this.getCurrentRatios()[0]) * this.props.size,
       x: (this.props.size / horizontalSlice) * (currentCoords.x - minCoordX),
       y: 3,
     };
   }
 
-  render() {
+  componentDidMount = () => {
+    this.bounds = this.slider.current.getBoundingClientRect();
+  }
+  componentDidUpdate = () => {
+    this.bounds = this.slider.current.getBoundingClientRect();
+  }
+
+  render = () => {
     const {
       size, style, knob, isThreeWay, backgroundColor,
     } = this.props;
     const calculatedCoords = this.renderableCoords();
-
-
     return (
       <div
         style={{
