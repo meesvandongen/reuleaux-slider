@@ -1,6 +1,6 @@
 {
   "name": "tri-slider",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "tri-slider React component",
   "main": "lib/index.js",
   "module": "es/index.js",
@@ -37,7 +37,7 @@
     "react-dom": "^16.3.2"
   },
   "author": "",
-  "homepage": "",
+  "homepage": "https://gitlab.com/meesvandongen/tri-slider",
   "license": "MIT",
   "repository": "",
   "keywords": [
