@@ -202,7 +202,7 @@ export default class TriSlider extends Component {
           }}
         >
           {
-            this.props.labelA((0.000001 + this.getCurrentRatios()[2]).toFixed(2))
+            this.props.labelC((0.000001 + this.getCurrentRatios()[2]).toFixed(2))
             // 0.000001 prevents displaying negative number in some cases
           }
         </div>
@@ -249,12 +249,12 @@ export default class TriSlider extends Component {
           }}
         >
           <span>
-            {this.props.labelB((0.000001 + this.getCurrentRatios()[0]).toFixed(2))}
+            {this.props.labelA((0.000001 + this.getCurrentRatios()[0]).toFixed(2))}
           </span>
           <span
             style={{ float: 'right' }}
           >
-            {this.props.labelC((0.000001 + this.getCurrentRatios()[1]).toFixed(2))}
+            {this.props.labelB((0.000001 + this.getCurrentRatios()[1]).toFixed(2))}
           </span>
         </div>
       </div>
