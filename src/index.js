@@ -1,6 +1,8 @@
 import React, { Component } from 'react';
 import t from 'prop-types';
 
+import ReuleauxTriangle from './img/reuleaux.svg'
+
 const cos30 = 0.86602540378;
 const heightFromTriangleWidth = size => size * cos30;
 const lengthFromTrianglePoint = ({ x, y }) => (x * cos30) + (y * 0.5);
@@ -15,14 +17,11 @@ const widthForCurrentHeight = (maxWidth, currentHeight) =>
   clamp(maxWidth * (currentHeight / heightFromTriangleWidth(maxWidth)), 0, maxWidth);
 
 
-const clampTriangle = ({ x, y }, width) => {
-  const horizontalSlice = widthForCurrentHeight(width, y);
-  const height = heightFromTriangleWidth(width);
+const clampReuleaux = ({ x, y }, size) => {
   return {
-    x: clamp(x, (width - horizontalSlice) / 2, ((width - horizontalSlice) / 2) + horizontalSlice),
-    y: clamp(y, 0, height),
+    x, y
   };
-};
+}
 
 export default class TriSlider extends Component {
   static propTypes = {
@@ -84,31 +83,56 @@ export default class TriSlider extends Component {
     e.preventDefault();
   }
   onMouseMove = (e) => {
-    let ratios;
-    if (this.props.isThreeWay) {
-      const clampedRelativeCoords = clampTriangle(
-        this.relativeCoords(e),
-        this.props.size,
-      );
-      ratios = this.ratiosFromCoords(clampedRelativeCoords);
-    } else {
-      const currentCoords = this.coordsFromRatios(this.getCurrentRatios());
-      const relativeCoords = this.relativeCoords(e); // 0-400
-      const horizontalSlice = widthForCurrentHeight(
-        this.props.size,
-        currentCoords.y,
-      ); // 0 - X (<400)
-      const clampedRelativeCoordX = clamp(
-        relativeCoords.x,
-        0,
-        this.props.size,
-      );
-      ratios = this.ratiosFromCoords({
-        x: (clampedRelativeCoordX * (horizontalSlice / this.props.size))
-          + ((this.props.size - horizontalSlice) / 2),
-        y: currentCoords.y,
-      });
+    const relativeCoords = this.relativeCoords(e);
+    const clampedRelativeCoords = {
+      x: clamp(relativeCoords.x, 0, this.props.size),
+      y: clamp(relativeCoords.y, 0, this.props.size),
     }
+    const sizePow2 = Math.pow(this.props.size, 2);
+    const ratios = [
+      clamp(
+        Math.sqrt(Math.pow((this.props.size * cos30) - clampedRelativeCoords.y, 2) + Math.pow(clampedRelativeCoords.x, 2)) / this.props.size,
+        0,
+        1.0
+      ),
+      clamp(
+        Math.sqrt(Math.pow((this.props.size * cos30) - clampedRelativeCoords.y, 2) + Math.pow(clampedRelativeCoords.x - this.props.size, 2)) / this.props.size,
+        0,
+        1.0
+      ),
+      clamp(
+        Math.sqrt(Math.pow(clampedRelativeCoords.y, 2) + Math.pow(clampedRelativeCoords.x - this.props.size / 2, 2)) / this.props.size,
+        0,
+        1.0
+      ),
+    ]
+    console.log((Math.sqrt(Math.pow((this.props.size * cos30) - clampedRelativeCoords.y, 2) + Math.pow(clampedRelativeCoords.x, 2)) / this.props.size))
+
+    // let ratios;
+    // if (this.props.isThreeWay) {
+    //   const clampedRelativeCoords = clampReuleaux(
+    //     this.relativeCoords(e),
+    //     this.props.size,
+    //   );
+    //   ratios = this.ratiosFromCoords(clampedRelativeCoords);
+    // } else {
+    //   const currentCoords = this.coordsFromRatios(this.getCurrentRatios());
+    //   const relativeCoords = this.relativeCoords(e); // 0-400
+    //   const horizontalSlice = widthForCurrentHeight(
+    //     this.props.size,
+    //     currentCoords.y,
+    //   ); // 0 - X (<400)
+    //   const clampedRelativeCoordX = clamp(
+    //     relativeCoords.x,
+    //     0,
+    //     this.props.size,
+    //   );
+    //   ratios = this.ratiosFromCoords({
+    //     x: (clampedRelativeCoordX * (horizontalSlice / this.props.size))
+    //       + ((this.props.size - horizontalSlice) / 2),
+    //     y: currentCoords.y,
+    //   });
+    // }
     this.props.onChange(ratios);
     if (!this.isControlled()) {
       this.setState({
@@ -167,7 +191,7 @@ export default class TriSlider extends Component {
     if (this.props.isThreeWay) {
       return {
         x: currentCoords.x,
-        y: `${(currentCoords.y / heightFromTriangleWidth(this.props.size))*100  }%`,
+        y: `${(currentCoords.y / heightFromTriangleWidth(this.props.size)) * 100}%`,
       };
     }
     const horizontalSlice = widthForCurrentHeight(
@@ -218,18 +242,13 @@ export default class TriSlider extends Component {
           onMouseDown={this.onMouseDown}
         >
           <div style={{
-            borderStyle: 'solid',
-            borderTopWidth: 0,
-            width: isThreeWay ? 0 : size,
-            borderLeftWidth: isThreeWay ? size / 2 : 0,
-            borderRightWidth: isThreeWay ? size / 2 : 0,
-            borderBottomWidth: isThreeWay ? (heightFromTriangleWidth(this.props.size)) : 6,
-            borderLeftColor: '#00000000',
-            borderRightColor: '#00000000',
-            borderBottomColor: backgroundColor,
+
+            width: size,
+            height: size,
             fontSize: 0,
             alignContent: 'bottom',
             transition: 'border 0.2s ease, width 0.2s ease',
+            background: `url(${ReuleauxTriangle})`
           }}
           />
           <div
