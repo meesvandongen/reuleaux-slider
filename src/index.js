@@ -116,24 +116,25 @@ export default class ReuleauxSlider extends Component {
     this.setState({ clampedRelativeCoords });
     // const ratios = this.ratiosFromCoords(clampedRelativeCoords);
     // const sizePow2 = Math.pow(this.props.size, 2);
+    const offset = 1.30940107677;
     const ratios = [
       1 - clamp(
-        (0.57735026919 * (Math.sqrt((((this.props.size * cos30) - clampedRelativeCoords.y) ** 2) + (clampedRelativeCoords.x ** 2)) / this.props.size)),
+        ((1 + offset) * (Math.sqrt((((this.props.size * cos30) - clampedRelativeCoords.y) ** 2) + (clampedRelativeCoords.x ** 2)) / this.props.size)) - offset,
         0,
         1.0,
       ),
       1 - clamp(
-        (0.57735026919 * (Math.sqrt((((this.props.size * cos30) - clampedRelativeCoords.y) ** 2) + ((clampedRelativeCoords.x - this.props.size) ** 2)) / this.props.size)),
+        ((1 + offset) * (Math.sqrt((((this.props.size * cos30) - clampedRelativeCoords.y) ** 2) + ((clampedRelativeCoords.x - this.props.size) ** 2)) / this.props.size)) - offset,
         0,
         1.0,
       ),
       1 - clamp(
-        (0.57735026919 * (Math.sqrt((clampedRelativeCoords.y ** 2) + ((clampedRelativeCoords.x - (this.props.size / 2)) ** 2)) / this.props.size)),
+        ((1 + offset) * (Math.sqrt((clampedRelativeCoords.y ** 2) + ((clampedRelativeCoords.x - (this.props.size / 2)) ** 2)) / this.props.size)) - offset,
         0,
         1.0,
       ),
     ];
-    console.log(ratios);
+    console.log(((Math.sqrt((clampedRelativeCoords.y ** 2) + ((clampedRelativeCoords.x - (this.props.size / 2)) ** 2)) / this.props.size)));
     // console.log((Math.sqrt(Math.pow((this.props.size * cos30) - clampedRelativeCoords.y, 2) + Math.pow(clampedRelativeCoords.x, 2)) / this.props.size));
     this.props.onChange(ratios);
     if (!this.isControlled()) {
