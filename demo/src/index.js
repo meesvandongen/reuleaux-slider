@@ -11,10 +11,12 @@ class Demo extends Component {
   render() {
     return (
       <div>
-        <h1>tri-slider Demo</h1>
+        <h1>
+          releaux-slider Demo
+        </h1>
         <button
           onClick={() => this.setState({ threeWay: !this.state.threeWay })}
-        >fds
+        >Toggle Threeway slider
         </button>
         <Slider
           isThreeWay={this.state.threeWay}

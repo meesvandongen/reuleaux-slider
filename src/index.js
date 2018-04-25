@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import t from 'prop-types';
 
-import ReuleauxTriangle from './img/reuleaux.svg'
+import ReuleauxTriangle from './img/reuleaux.svg';
 
 const cos30 = 0.86602540378;
 const heightFromTriangleWidth = size => size * cos30;
@@ -18,12 +18,32 @@ const widthForCurrentHeight = (maxWidth, currentHeight) =>
 
 
 const clampReuleaux = ({ x, y }, size) => {
+  let tempX = x;
+  let tempY = y;
+  let relativeDistanceSquared = (tempX ** 2) + (((size * cos30) - tempY) ** 2); // A
+  if (relativeDistanceSquared > size ** 2) {
+    const divider = Math.sqrt(relativeDistanceSquared) / size;
+    tempX /= divider;
+    tempY = (size * cos30) - (((size * cos30) - tempY) / divider);
+  }
+  relativeDistanceSquared = (((size * cos30) - tempY) ** 2) + ((tempX - size) ** 2); // B
+  if (relativeDistanceSquared > size ** 2) {
+    const divider = Math.sqrt(relativeDistanceSquared) / size;
+    tempX = size + ((tempX - size) / divider);
+    tempY = (size * cos30) - (((size * cos30) - tempY) / divider);
+  }
+  relativeDistanceSquared = (tempY ** 2) + ((tempX - (size / 2)) ** 2); // C
+  if (relativeDistanceSquared > size ** 2) {
+    const divider = Math.sqrt(relativeDistanceSquared) / size;
+    tempX = (size / 2) + ((tempX - (size / 2)) / divider);
+    tempY /= divider;
+  }
   return {
-    x, y
+    x: tempX, y: tempY,
   };
-}
+};
 
-export default class TriSlider extends Component {
+export default class ReuleauxSlider extends Component {
   static propTypes = {
     knob: t.node,
     size: t.number,
@@ -62,6 +82,9 @@ export default class TriSlider extends Component {
     ratios: [
       0.33, 0.33, 0.33,
     ],
+    clampedRelativeCoords: {
+      x: 1, y: 1,
+    },
   }
 
   componentDidMount = () => {
@@ -84,55 +107,34 @@ export default class TriSlider extends Component {
   }
   onMouseMove = (e) => {
     const relativeCoords = this.relativeCoords(e);
-    const clampedRelativeCoords = {
-      x: clamp(relativeCoords.x, 0, this.props.size),
-      y: clamp(relativeCoords.y, 0, this.props.size),
-    }
-    const sizePow2 = Math.pow(this.props.size, 2);
+    // const clampedRelativeCoords = {
+    //   x: clamp(relativeCoords.x, 0, this.props.size),
+    //   y: clamp(relativeCoords.y, 0, this.props.size),
+    // };
+    const clampedRelativeCoords = clampReuleaux(relativeCoords, this.props.size);
+    console.log(clampedRelativeCoords);
+    this.setState({ clampedRelativeCoords });
+    // const ratios = this.ratiosFromCoords(clampedRelativeCoords);
+    // const sizePow2 = Math.pow(this.props.size, 2);
     const ratios = [
-      clamp(
-        Math.sqrt(Math.pow((this.props.size * cos30) - clampedRelativeCoords.y, 2) + Math.pow(clampedRelativeCoords.x, 2)) / this.props.size,
+      1 - clamp(
+        (0.57735026919 * (Math.sqrt((((this.props.size * cos30) - clampedRelativeCoords.y) ** 2) + (clampedRelativeCoords.x ** 2)) / this.props.size)),
         0,
-        1.0
+        1.0,
       ),
-      clamp(
-        Math.sqrt(Math.pow((this.props.size * cos30) - clampedRelativeCoords.y, 2) + Math.pow(clampedRelativeCoords.x - this.props.size, 2)) / this.props.size,
+      1 - clamp(
+        (0.57735026919 * (Math.sqrt((((this.props.size * cos30) - clampedRelativeCoords.y) ** 2) + ((clampedRelativeCoords.x - this.props.size) ** 2)) / this.props.size)),
         0,
-        1.0
+        1.0,
       ),
-      clamp(
-        Math.sqrt(Math.pow(clampedRelativeCoords.y, 2) + Math.pow(clampedRelativeCoords.x - this.props.size / 2, 2)) / this.props.size,
+      1 - clamp(
+        (0.57735026919 * (Math.sqrt((clampedRelativeCoords.y ** 2) + ((clampedRelativeCoords.x - (this.props.size / 2)) ** 2)) / this.props.size)),
         0,
-        1.0
+        1.0,
       ),
-    ]
-    console.log((Math.sqrt(Math.pow((this.props.size * cos30) - clampedRelativeCoords.y, 2) + Math.pow(clampedRelativeCoords.x, 2)) / this.props.size))
-
-    // let ratios;
-    // if (this.props.isThreeWay) {
-    //   const clampedRelativeCoords = clampReuleaux(
-    //     this.relativeCoords(e),
-    //     this.props.size,
-    //   );
-    //   ratios = this.ratiosFromCoords(clampedRelativeCoords);
-    // } else {
-    //   const currentCoords = this.coordsFromRatios(this.getCurrentRatios());
-    //   const relativeCoords = this.relativeCoords(e); // 0-400
-    //   const horizontalSlice = widthForCurrentHeight(
-    //     this.props.size,
-    //     currentCoords.y,
-    //   ); // 0 - X (<400)
-    //   const clampedRelativeCoordX = clamp(
-    //     relativeCoords.x,
-    //     0,
-    //     this.props.size,
-    //   );
-    //   ratios = this.ratiosFromCoords({
-    //     x: (clampedRelativeCoordX * (horizontalSlice / this.props.size))
-    //       + ((this.props.size - horizontalSlice) / 2),
-    //     y: currentCoords.y,
-    //   });
-    // }
+    ];
+    console.log(ratios);
+    // console.log((Math.sqrt(Math.pow((this.props.size * cos30) - clampedRelativeCoords.y, 2) + Math.pow(clampedRelativeCoords.x, 2)) / this.props.size));
     this.props.onChange(ratios);
     if (!this.isControlled()) {
       this.setState({
@@ -191,7 +193,7 @@ export default class TriSlider extends Component {
     if (this.props.isThreeWay) {
       return {
         x: currentCoords.x,
-        y: `${(currentCoords.y / heightFromTriangleWidth(this.props.size)) * 100}%`,
+        y: (currentCoords.y / heightFromTriangleWidth(this.props.size)) * 100 + '%',
       };
     }
     const horizontalSlice = widthForCurrentHeight(
@@ -206,7 +208,7 @@ export default class TriSlider extends Component {
   }
 
 
-  render = () => {
+  render() {
     const {
       size, style, knob, isThreeWay, backgroundColor,
     } = this.props;
@@ -248,14 +250,14 @@ export default class TriSlider extends Component {
             fontSize: 0,
             alignContent: 'bottom',
             transition: 'border 0.2s ease, width 0.2s ease',
-            background: `url(${ReuleauxTriangle})`
+            background: 'url(' + ReuleauxTriangle + ')',
           }}
           />
           <div
             style={{
               position: 'absolute',
-              left: renderableCoords.x,
-              bottom: renderableCoords.y,
+              left: this.state.clampedRelativeCoords.x,
+              bottom: this.props.size - this.state.clampedRelativeCoords.y,
               transform: 'translate(-50%, 50%)',
             }}
           >

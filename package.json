@@ -1,7 +1,7 @@
 {
-  "name": "tri-slider",
-  "version": "1.0.9",
-  "description": "tri-slider React component",
+  "name": "reuleaux-slider",
+  "version": "1.0.0",
+  "description": "reuleaux-slider React component",
   "main": "lib/index.js",
   "module": "es/index.js",
   "files": [
@@ -37,7 +37,7 @@
     "react-dom": "^16.3.2"
   },
   "author": "",
-  "homepage": "https://gitlab.com/meesvandongen/tri-slider",
+  "homepage": "https://gitlab.com/meesvandongen/reuleaux-slider",
   "license": "MIT",
   "repository": "",
   "keywords": [
