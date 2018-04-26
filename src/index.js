@@ -9,7 +9,7 @@ const lengthFromTrianglePoint = ({ x, y }) => (x * cos30) + (y * 0.5);
 
 const clamp = (val, min, max) => {
   if (val < min) return min;
-  else if (val > max) return max;
+  if (val > max) return max;
   return val;
 };
 
@@ -41,6 +41,12 @@ const clampReuleaux = ({ x, y }, size) => {
   return {
     x: tempX, y: tempY,
   };
+};
+
+const divideArrayByMax = (array) => {
+  const max = Math.max(...array);
+  console.log(max);
+  return array.map(val => val / max);
 };
 
 export default class ReuleauxSlider extends Component {
@@ -116,8 +122,8 @@ export default class ReuleauxSlider extends Component {
     this.setState({ clampedRelativeCoords });
     // const ratios = this.ratiosFromCoords(clampedRelativeCoords);
     // const sizePow2 = Math.pow(this.props.size, 2);
-    const offset = 1.30940107677;
-    const ratios = [
+    const offset = 1;
+    let ratios = [
       1 - clamp(
         ((1 + offset) * (Math.sqrt((((this.props.size * cos30) - clampedRelativeCoords.y) ** 2) + (clampedRelativeCoords.x ** 2)) / this.props.size)) - offset,
         0,
@@ -134,7 +140,7 @@ export default class ReuleauxSlider extends Component {
         1.0,
       ),
     ];
-    console.log(((Math.sqrt((clampedRelativeCoords.y ** 2) + ((clampedRelativeCoords.x - (this.props.size / 2)) ** 2)) / this.props.size)));
+    ratios = divideArrayByMax(ratios);
     // console.log((Math.sqrt(Math.pow((this.props.size * cos30) - clampedRelativeCoords.y, 2) + Math.pow(clampedRelativeCoords.x, 2)) / this.props.size));
     this.props.onChange(ratios);
     if (!this.isControlled()) {
