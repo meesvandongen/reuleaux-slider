@@ -1,11 +1,12 @@
 import React, { Component } from 'react';
 import t from 'prop-types';
 
-import ReuleauxTriangle from './img/reuleaux.svg';
-
 const cos30 = 0.86602540378;
 const heightFromTriangleWidth = size => size * cos30;
 const lengthFromTrianglePoint = ({ x, y }) => (x * cos30) + (y * 0.5);
+
+
+const round = (value, decimals) => Number(Math.round(value + 'e' + decimals) + 'e-' + decimals);
 
 const clamp = (val, min, max) => {
   if (val < min) return min;
@@ -45,9 +46,10 @@ const clampReuleaux = ({ x, y }, size) => {
 
 const divideArrayByMax = (array) => {
   const max = Math.max(...array);
-  console.log(max);
   return array.map(val => val / max);
 };
+
+const snapArray = array => array.map(number => round(number, 2));
 
 export default class ReuleauxSlider extends Component {
   static propTypes = {
@@ -141,13 +143,16 @@ export default class ReuleauxSlider extends Component {
       ),
     ];
     ratios = divideArrayByMax(ratios);
-    // console.log((Math.sqrt(Math.pow((this.props.size * cos30) - clampedRelativeCoords.y, 2) + Math.pow(clampedRelativeCoords.x, 2)) / this.props.size));
+    // ratios = snapArray(ratios);
     this.props.onChange(ratios);
     if (!this.isControlled()) {
       this.setState({
         ratios,
       });
     }
+    this.setState({
+      ratios,
+    });
 
     e.preventDefault();
   }
@@ -200,7 +205,7 @@ export default class ReuleauxSlider extends Component {
     if (this.props.isThreeWay) {
       return {
         x: currentCoords.x,
-        y: (currentCoords.y / heightFromTriangleWidth(this.props.size)) * 100 + '%',
+        y: ((currentCoords.y / heightFromTriangleWidth(this.props.size)) * 100) + '%',
       };
     }
     const horizontalSlice = widthForCurrentHeight(
@@ -227,6 +232,12 @@ export default class ReuleauxSlider extends Component {
           margin: 10,
         }}
       >
+        <svg width="0" height="0">
+          <clipPath id="svgPath" clipPathUnits="objectBoundingBox" >
+            <path d="M.5 0a1 1 0 0 0-.5.866A.996.996 0 0 0 .5 1 .995.995 0 0 0 1 .866 1 1 0 0 0 .5 0z" />
+            <path d="M.5 0L0 .866h1L.5 0z" />
+          </clipPath>
+        </svg>
         <div
           style={{
             textAlign: 'center',
@@ -242,6 +253,9 @@ export default class ReuleauxSlider extends Component {
         <div
           style={{
             position: 'relative',
+            clipPath: 'url(#svgPath)',
+            // clipPath: 'url(' + ReuleauxTriangle + '#svgPath)',
+            overflow: 'hidden',
             ...style,
           }}
           role="grid"
@@ -249,6 +263,7 @@ export default class ReuleauxSlider extends Component {
           ref={this.slider}
 
           onMouseDown={this.onMouseDown}
+
         >
           <div style={{
 
@@ -257,7 +272,8 @@ export default class ReuleauxSlider extends Component {
             fontSize: 0,
             alignContent: 'bottom',
             transition: 'border 0.2s ease, width 0.2s ease',
-            background: 'url(' + ReuleauxTriangle + ')',
+            // background: 'url(' + ReuleauxTriangle + ')',
+            background: '#333333',
           }}
           />
           <div
@@ -270,6 +286,42 @@ export default class ReuleauxSlider extends Component {
           >
             {knob}
           </div>
+          <div style={{
+            position: 'absolute',
+            left: 200,
+            top: 0,
+            background: '#cc000066',
+            width: (2 - this.state.ratios[2]) * this.props.size,
+            height: (2 - this.state.ratios[2]) * this.props.size,
+            borderRadius: '50%',
+            transform: 'translate(-50%, -50%)',
+
+          }}
+          />
+          <div style={{
+            position: 'absolute',
+            left: 0,
+            top: cos30 * 400,
+            background: '#cc000066',
+            width: (2 - this.state.ratios[0]) * this.props.size,
+            height: (2 - this.state.ratios[0]) * this.props.size,
+            borderRadius: '50%',
+            transform: 'translate(-50%, -50%)',
+
+          }}
+          />
+          <div style={{
+            position: 'absolute',
+            left: 400,
+            top: cos30 * 400,
+            background: '#cc000066',
+            width: (2 - this.state.ratios[1]) * this.props.size,
+            height: (2 - this.state.ratios[1]) * this.props.size,
+            borderRadius: '50%',
+            transform: 'translate(-50%, -50%)',
+
+          }}
+          />
         </div>
         <div
           style={{
