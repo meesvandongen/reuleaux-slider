@@ -1,4 +1,4 @@
-# tri-slider
+# reuleaux-slider
 
 <!-- [![npm package][npm-badge]][npm] -->
 
@@ -70,6 +70,6 @@ class Demo extends Component {
 render(<Demo />, document.querySelector('#demo'));
 ```
 
-[npm-badge]: https://img.shields.io/npm/v/tri-slider.png?style=flat-square
-[npm]: https://www.npmjs.org/package/tri-slider
+[npm-badge]: https://img.shields.io/npm/v/reuleaux-slider.png?style=flat-square
+[npm]: https://www.npmjs.org/package/reuleaux-slider
 
