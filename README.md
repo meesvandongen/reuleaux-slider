@@ -2,11 +2,13 @@
 
 <!-- [![npm package][npm-badge]][npm] -->
 
-A React component of a three-way slider. 
+A React component of a three variable slider. 
 
 ## When to use  
-If three parts need to be balanced, it can be convenient to use this slider.
+If all variables can go up to one at the same time, this component could be useful. Look at the demo for an impression.
 
+## Demo
+[click here](https://meesvandongen.gitlab.io/reuleaux-slider/)
 
 ## Props
 
@@ -28,7 +30,7 @@ labelC         | function |C        |The text on the label of angle C
 ## Example
 ### Basic (uncontrolled)
 ```jsx
-import Slider from 'tri-slider';
+import Slider from 'reuleaux-slider';
 
 render(
   <Slider
@@ -39,36 +41,7 @@ render(
 ```
 
 ### Controlled
-```jsx
-import React, { Component } from 'react';
-import { render } from 'react-dom';
-
-import Slider from 'tri-slider';
-
-class Demo extends Component {
-  state = {
-    threeWay: true,
-    value: [0.33, 0.33, 0.33],
-  }
-  render() {
-    return (
-      <div>
-        <h1>tri-slider Demo</h1>
-        <button
-          onClick={() => { this.setState({ threeWay: !this.state.threeWay }); }}
-        >toggle Three-way
-          </button>
-        <Slider
-          isThreeWay={this.state.threeWay}
-          onChange={(e) => { this.setState({ value: e }) }}
-          value={this.state.value}
-        />
-      </div>);
-  }
-}
-
-render(<Demo />, document.querySelector('#demo'));
-```
+Currently not possible
 
 [npm-badge]: https://img.shields.io/npm/v/reuleaux-slider.png?style=flat-square
 [npm]: https://www.npmjs.org/package/reuleaux-slider
