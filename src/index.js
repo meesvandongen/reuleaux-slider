@@ -115,15 +115,10 @@ export default class ReuleauxSlider extends Component {
   }
   onMouseMove = (e) => {
     const relativeCoords = this.relativeCoords(e);
-    // const clampedRelativeCoords = {
-    //   x: clamp(relativeCoords.x, 0, this.props.size),
-    //   y: clamp(relativeCoords.y, 0, this.props.size),
-    // };
+
     const clampedRelativeCoords = clampReuleaux(relativeCoords, this.props.size);
-    console.log(clampedRelativeCoords);
     this.setState({ clampedRelativeCoords });
-    // const ratios = this.ratiosFromCoords(clampedRelativeCoords);
-    // const sizePow2 = Math.pow(this.props.size, 2);
+
     const offset = 1;
     let ratios = [
       1 - clamp(
@@ -336,6 +331,13 @@ export default class ReuleauxSlider extends Component {
           >
             {this.props.labelB((0.000001 + this.getCurrentRatios()[1]).toFixed(2))}
           </span>
+        </div>
+        <div>
+          {
+            (
+              this.getCurrentRatios()
+            ) ? 'isClamped' : '!isClamped'
+          }
         </div>
       </div>
     );
