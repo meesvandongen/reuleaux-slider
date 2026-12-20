@@ -1,6 +1,6 @@
 {
   "name": "@mvd/reuleaux-slider",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "A React slider for three values that can all reach 100% at the same time, shaped like a Reuleaux triangle.",
   "keywords": [
     "color-wheel",
