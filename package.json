@@ -1,46 +1,24 @@
 {
-  "name": "reuleaux-slider",
-  "version": "1.0.0",
-  "description": "reuleaux-slider React component",
-  "main": "lib/index.js",
-  "module": "es/index.js",
-  "files": [
-    "css",
-    "es",
-    "lib",
-    "umd"
-  ],
+  "name": "reuleaux-slider-monorepo",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "build": "nwb build-react-component",
-    "clean": "nwb clean-module && nwb clean-demo",
-    "start": "nwb serve-react-demo",
-    "test": "nwb test-react",
-    "test:coverage": "nwb test-react --coverage",
-    "test:watch": "nwb test-react --server"
-  },
-  "dependencies": {
-    "prop-types": "^15.6.1"
-  },
-  "peerDependencies": {
-    "react": "16.x"
+    "dev": "vp run @mvd/reuleaux-slider-demo#dev",
+    "check": "vp check",
+    "test": "vp run -r test",
+    "build": "vp run -r build",
+    "ready": "vp check && vp run -r test && vp run -r build",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "vp run --filter @mvd/reuleaux-slider build && changeset publish"
   },
   "devDependencies": {
-    "babel-eslint": "^8.2.3",
-    "eslint": "^4.19.1",
-    "eslint-config-airbnb": "^16.1.0",
-    "eslint-config-airbnb-base": "^12.1.0",
-    "eslint-plugin-import": "^2.11.0",
-    "eslint-plugin-jsx-a11y": "^6.0.3",
-    "eslint-plugin-react": "^7.7.0",
-    "nwb": "0.21.x",
-    "react": "^16.3.2",
-    "react-dom": "^16.3.2"
+    "@changesets/changelog-github": "catalog:",
+    "@changesets/cli": "catalog:",
+    "vite-plus": "catalog:"
   },
-  "author": "",
-  "homepage": "https://gitlab.com/meesvandongen/reuleaux-slider",
-  "license": "MIT",
-  "repository": "",
-  "keywords": [
-    "react-component"
-  ]
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "packageManager": "pnpm@12.30.1+sha512.d097715d3b7b03933428fe0674dbcebd8feba73d08a05d9e0280138846b4aefecf56d8bf809fca0cd7e7362f28e16cb5fdd5fcd9effd5b44269da9895d4ac7a9"
 }

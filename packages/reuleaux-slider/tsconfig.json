@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["vite-plus/test/browser"]
+  },
+  "include": ["src", "test", "vite.config.ts"]
+}

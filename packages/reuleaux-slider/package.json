@@ -1,0 +1,62 @@
+{
+  "name": "@mvd/reuleaux-slider",
+  "version": "0.0.0",
+  "description": "A React slider for three values that can all reach 100% at the same time, shaped like a Reuleaux triangle.",
+  "keywords": [
+    "color-wheel",
+    "react",
+    "react-component",
+    "reuleaux",
+    "slider",
+    "three-way",
+    "triangle"
+  ],
+  "homepage": "https://reuleaux-slider.mvd.im",
+  "bugs": "https://github.com/meesvandongen/reuleaux-slider/issues",
+  "license": "MIT",
+  "author": "Mees van Dongen",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/meesvandongen/reuleaux-slider.git",
+    "directory": "packages/reuleaux-slider"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "dev": "vp pack --watch",
+    "test": "vp test run",
+    "test:watch": "vp test",
+    "prepack": "node -e \"for (const f of ['README.md', 'LICENSE']) require('node:fs').copyFileSync('../../' + f, f)\""
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "playwright": "catalog:",
+    "publint": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  }
+}
